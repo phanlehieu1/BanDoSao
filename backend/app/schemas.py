@@ -1,6 +1,6 @@
 import re
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -34,6 +34,9 @@ SignName = Literal[
 ]
 AspectType = Literal["Conjunction", "Sextile", "Square", "Trine", "Opposition"]
 InterpretSectionKey = Literal["sun", "moon", "rising", "venus", "mars"]
+GeoLatitude = Annotated[float, Field(ge=-90, le=90, allow_inf_nan=False)]
+GeoLongitude = Annotated[float, Field(ge=-180, le=180, allow_inf_nan=False)]
+ZodiacLongitude = Annotated[float, Field(ge=0, lt=360, allow_inf_nan=False)]
 DATE_PATTERN = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 TIME_PATTERN = re.compile(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]")
 
@@ -46,8 +49,8 @@ class ChartRequest(ApiModel):
     name: str
     date: str
     time: str
-    lat: float
-    lng: float
+    lat: GeoLatitude
+    lng: GeoLongitude
     tz: str | None = None
 
     @field_validator("date")
@@ -83,8 +86,8 @@ class ChartRequest(ApiModel):
 class ChartInput(ApiModel):
     name: str
     datetime_utc: str
-    lat: float
-    lng: float
+    lat: GeoLatitude
+    lng: GeoLongitude
     tz: str
 
 
@@ -92,7 +95,7 @@ class PlanetPosition(ApiModel):
     name: PlanetName
     name_vi: str
     symbol: str
-    lon: float = Field(ge=0, lt=360)
+    lon: ZodiacLongitude
     sign: SignName
     sign_vi: str
     deg_in_sign: float = Field(ge=0, lt=30)
@@ -101,7 +104,7 @@ class PlanetPosition(ApiModel):
 
 
 class Angle(ApiModel):
-    lon: float = Field(ge=0, lt=360)
+    lon: ZodiacLongitude
     sign: SignName
     sign_vi: str
     deg_in_sign: float = Field(ge=0, lt=30)
@@ -114,7 +117,7 @@ class Angles(ApiModel):
 
 class HouseCusp(ApiModel):
     house: int = Field(ge=1, le=12)
-    cusp_lon: float = Field(ge=0, lt=360)
+    cusp_lon: ZodiacLongitude
     sign: SignName
     sign_vi: str
 
@@ -129,21 +132,21 @@ class Aspect(ApiModel):
 
 
 class ChartPlanets(ApiModel):
-    Sun: list[float] = Field(min_length=1, max_length=1)
-    Moon: list[float] = Field(min_length=1, max_length=1)
-    Mercury: list[float] = Field(min_length=1, max_length=1)
-    Venus: list[float] = Field(min_length=1, max_length=1)
-    Mars: list[float] = Field(min_length=1, max_length=1)
-    Jupiter: list[float] = Field(min_length=1, max_length=1)
-    Saturn: list[float] = Field(min_length=1, max_length=1)
-    Uranus: list[float] = Field(min_length=1, max_length=1)
-    Neptune: list[float] = Field(min_length=1, max_length=1)
-    Pluto: list[float] = Field(min_length=1, max_length=1)
+    Sun: list[ZodiacLongitude] = Field(min_length=1, max_length=1)
+    Moon: list[ZodiacLongitude] = Field(min_length=1, max_length=1)
+    Mercury: list[ZodiacLongitude] = Field(min_length=1, max_length=1)
+    Venus: list[ZodiacLongitude] = Field(min_length=1, max_length=1)
+    Mars: list[ZodiacLongitude] = Field(min_length=1, max_length=1)
+    Jupiter: list[ZodiacLongitude] = Field(min_length=1, max_length=1)
+    Saturn: list[ZodiacLongitude] = Field(min_length=1, max_length=1)
+    Uranus: list[ZodiacLongitude] = Field(min_length=1, max_length=1)
+    Neptune: list[ZodiacLongitude] = Field(min_length=1, max_length=1)
+    Pluto: list[ZodiacLongitude] = Field(min_length=1, max_length=1)
 
 
 class ChartData(ApiModel):
     planets: ChartPlanets
-    cusps: list[float] = Field(min_length=12, max_length=12)
+    cusps: list[ZodiacLongitude] = Field(min_length=12, max_length=12)
 
 
 class ChartResponse(ApiModel):
@@ -157,8 +160,8 @@ class ChartResponse(ApiModel):
 
 class PlaceResult(ApiModel):
     display_name: str
-    lat: float
-    lng: float
+    lat: GeoLatitude
+    lng: GeoLongitude
     tz: str
 
 

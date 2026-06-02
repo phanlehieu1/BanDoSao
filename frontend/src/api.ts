@@ -7,18 +7,30 @@ import type {
 } from "./types";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
-    headers: {
-      "Content-Type": "application/json",
-      ...init?.headers,
-    },
-    ...init,
-  });
-  const body = (await response.json()) as T | ErrorBody;
+  const fallbackMessage = "Không thể kết nối đến máy chủ.";
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      headers: {
+        "Content-Type": "application/json",
+        ...init?.headers,
+      },
+      ...init,
+    });
+  } catch {
+    throw new Error(fallbackMessage);
+  }
+
+  let body: T | ErrorBody;
+  try {
+    body = (await response.json()) as T | ErrorBody;
+  } catch {
+    throw new Error(fallbackMessage);
+  }
 
   if (!response.ok) {
     const error = body as ErrorBody;
-    throw new Error(error.error?.message ?? "Không thể kết nối đến máy chủ.");
+    throw new Error(error.error?.message ?? fallbackMessage);
   }
 
   return body as T;
