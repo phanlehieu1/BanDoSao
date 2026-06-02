@@ -30,7 +30,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   if (!response.ok) {
     const error = body as ErrorBody;
-    throw new Error(error.error?.message ?? fallbackMessage);
+    throw new Error(error?.error?.message ?? fallbackMessage);
   }
 
   return body as T;
