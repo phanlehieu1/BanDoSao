@@ -14,6 +14,13 @@ SYSTEM_PROMPT = (
 )
 AI_UNAVAILABLE_MESSAGE = "Hiện chưa luận giải được, vui lòng thử lại."
 SECTION_KEYS = ("sun", "moon", "rising", "venus", "mars")
+FALLBACK_HIGHLIGHTS = [
+    {"key": "sun", "label": "Mặt Trời", "sign": "..."},
+    {"key": "moon", "label": "Mặt Trăng", "sign": "..."},
+    {"key": "rising", "label": "Cung Mọc", "sign": "..."},
+    {"key": "venus", "label": "Sao Kim", "sign": "..."},
+    {"key": "mars", "label": "Sao Hỏa", "sign": "..."},
+]
 
 
 def extract_highlights(chart: ChartResponse) -> list[dict[str, str | int]]:
@@ -70,7 +77,11 @@ Chỉ trả về JSON hợp lệ, không dùng Markdown hay thêm lời dẫn, t
 
 
 def interpret(chart: ChartResponse) -> InterpretResponse:
-    highlights = extract_highlights(chart)
+    try:
+        highlights = extract_highlights(chart)
+    except (KeyError, ValueError):
+        return _fallback_response()
+
     prompt = build_prompt(highlights)
 
     try:
@@ -132,8 +143,9 @@ def _required_text(value: object) -> str:
 
 
 def _fallback_response(
-    highlights: list[dict[str, str | int]],
+    highlights: list[dict[str, str | int]] | None = None,
 ) -> InterpretResponse:
+    fallback_highlights = highlights or FALLBACK_HIGHLIGHTS
     return InterpretResponse(
         sections=[
             InterpretSection(
@@ -141,7 +153,7 @@ def _fallback_response(
                 title=f"{highlight['label']} ở {highlight['sign']}",
                 text="Nội dung mục này hiện chưa thể hiển thị.",
             )
-            for highlight in highlights
+            for highlight in fallback_highlights
         ],
         summary=AI_UNAVAILABLE_MESSAGE,
     )

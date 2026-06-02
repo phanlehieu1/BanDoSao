@@ -181,3 +181,24 @@ def test_interpret_returns_fallback_when_ai_json_is_invalid(monkeypatch) -> None
     result = interpretation.interpret(make_chart())
 
     assert result.summary == interpretation.AI_UNAVAILABLE_MESSAGE
+
+
+def test_interpret_returns_fallback_when_required_planet_is_missing(
+    monkeypatch,
+) -> None:
+    chart_data = make_chart().model_dump()
+    planets = [planet for planet in chart_data["planets"] if planet["name"] != "Sun"]
+    chart_data["planets"] = planets + [planets[-1].copy()]
+    chart = ChartResponse.model_validate(chart_data)
+    monkeypatch.setattr(interpretation, "Anthropic", MagicMock())
+
+    result = interpretation.interpret(chart)
+
+    assert [section.key for section in result.sections] == [
+        "sun",
+        "moon",
+        "rising",
+        "venus",
+        "mars",
+    ]
+    assert result.summary == interpretation.AI_UNAVAILABLE_MESSAGE
