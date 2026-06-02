@@ -44,6 +44,8 @@ Chi tiết: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Hợp đồng API:
 
 Dự án được chia thành **8 nhánh GitHub** cho các AI Agent code song song theo 4 phase. Mỗi agent có một **prompt riêng** trong [`docs/agent-prompts/`](docs/agent-prompts/). Xem chiến lược đầy đủ tại [`docs/EXECUTION_STRATEGY.md`](docs/EXECUTION_STRATEGY.md).
 
+Để một session điều phối toàn bộ các agent con: xem [`docs/ORCHESTRATOR.md`](docs/ORCHESTRATOR.md) (có prompt khởi động sẵn).
+
 | Phase | Nhánh |
 |-------|-------|
 | 0 | `feat/foundation` |
