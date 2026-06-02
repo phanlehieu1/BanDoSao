@@ -1,6 +1,9 @@
+import re
+from datetime import date
 from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 PlanetName = Literal[
@@ -31,6 +34,8 @@ SignName = Literal[
 ]
 AspectType = Literal["Conjunction", "Sextile", "Square", "Trine", "Opposition"]
 InterpretSectionKey = Literal["sun", "moon", "rising", "venus", "mars"]
+DATE_PATTERN = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+TIME_PATTERN = re.compile(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]")
 
 
 class ApiModel(BaseModel):
@@ -44,6 +49,35 @@ class ChartRequest(ApiModel):
     lat: float
     lng: float
     tz: str | None = None
+
+    @field_validator("date")
+    @classmethod
+    def validate_date(cls, value: str) -> str:
+        if DATE_PATTERN.fullmatch(value) is None:
+            raise ValueError("date must use YYYY-MM-DD format")
+        try:
+            date.fromisoformat(value)
+        except ValueError as exc:
+            raise ValueError("date must be a valid calendar date") from exc
+        return value
+
+    @field_validator("time")
+    @classmethod
+    def validate_time(cls, value: str) -> str:
+        if TIME_PATTERN.fullmatch(value) is None:
+            raise ValueError("time must use HH:MM 24-hour format")
+        return value
+
+    @field_validator("tz")
+    @classmethod
+    def validate_timezone(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        try:
+            ZoneInfo(value)
+        except (ValueError, ZoneInfoNotFoundError) as exc:
+            raise ValueError("tz must be a loadable IANA timezone") from exc
+        return value
 
 
 class ChartInput(ApiModel):
