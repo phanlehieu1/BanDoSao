@@ -1,0 +1,148 @@
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+PlanetName = Literal[
+    "Sun",
+    "Moon",
+    "Mercury",
+    "Venus",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto",
+]
+SignName = Literal[
+    "Aries",
+    "Taurus",
+    "Gemini",
+    "Cancer",
+    "Leo",
+    "Virgo",
+    "Libra",
+    "Scorpio",
+    "Sagittarius",
+    "Capricorn",
+    "Aquarius",
+    "Pisces",
+]
+AspectType = Literal["Conjunction", "Sextile", "Square", "Trine", "Opposition"]
+InterpretSectionKey = Literal["sun", "moon", "rising", "venus", "mars"]
+
+
+class ApiModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ChartRequest(ApiModel):
+    name: str
+    date: str
+    time: str
+    lat: float
+    lng: float
+    tz: str | None = None
+
+
+class ChartInput(ApiModel):
+    name: str
+    datetime_utc: str
+    lat: float
+    lng: float
+    tz: str
+
+
+class PlanetPosition(ApiModel):
+    name: PlanetName
+    name_vi: str
+    symbol: str
+    lon: float = Field(ge=0, lt=360)
+    sign: SignName
+    sign_vi: str
+    deg_in_sign: float = Field(ge=0, lt=30)
+    house: int = Field(ge=1, le=12)
+    retrograde: bool
+
+
+class Angle(ApiModel):
+    lon: float = Field(ge=0, lt=360)
+    sign: SignName
+    sign_vi: str
+    deg_in_sign: float = Field(ge=0, lt=30)
+
+
+class Angles(ApiModel):
+    ascendant: Angle
+    mc: Angle
+
+
+class HouseCusp(ApiModel):
+    house: int = Field(ge=1, le=12)
+    cusp_lon: float = Field(ge=0, lt=360)
+    sign: SignName
+    sign_vi: str
+
+
+class Aspect(ApiModel):
+    p1: PlanetName
+    p2: PlanetName
+    type: AspectType
+    type_vi: str
+    angle: float
+    orb: float
+
+
+class ChartPlanets(ApiModel):
+    Sun: list[float] = Field(min_length=1, max_length=1)
+    Moon: list[float] = Field(min_length=1, max_length=1)
+    Mercury: list[float] = Field(min_length=1, max_length=1)
+    Venus: list[float] = Field(min_length=1, max_length=1)
+    Mars: list[float] = Field(min_length=1, max_length=1)
+    Jupiter: list[float] = Field(min_length=1, max_length=1)
+    Saturn: list[float] = Field(min_length=1, max_length=1)
+    Uranus: list[float] = Field(min_length=1, max_length=1)
+    Neptune: list[float] = Field(min_length=1, max_length=1)
+    Pluto: list[float] = Field(min_length=1, max_length=1)
+
+
+class ChartData(ApiModel):
+    planets: ChartPlanets
+    cusps: list[float] = Field(min_length=12, max_length=12)
+
+
+class ChartResponse(ApiModel):
+    input: ChartInput
+    planets: list[PlanetPosition] = Field(min_length=10, max_length=10)
+    angles: Angles
+    houses: list[HouseCusp] = Field(min_length=12, max_length=12)
+    aspects: list[Aspect]
+    chart_data: ChartData
+
+
+class PlaceResult(ApiModel):
+    display_name: str
+    lat: float
+    lng: float
+    tz: str
+
+
+class InterpretSection(ApiModel):
+    key: InterpretSectionKey
+    title: str
+    text: str
+
+
+class InterpretResponse(ApiModel):
+    sections: list[InterpretSection] = Field(min_length=5, max_length=5)
+    summary: str
+
+
+class ErrorDetail(ApiModel):
+    code: str
+    message: str
+
+
+class ErrorBody(ApiModel):
+    error: ErrorDetail
