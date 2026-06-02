@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { getChart } from "./api";
 import BirthForm from "./components/BirthForm";
+import Interpretation from "./components/Interpretation";
 import type { ChartRequest, ChartResponse } from "./types";
 
 function App() {
@@ -73,13 +74,7 @@ function App() {
             </p>
           </article>
 
-          <article className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
-            <h2 className="text-xl font-semibold text-amber-200">Luận giải</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-400">
-              Phần luận giải tiếng Việt sẽ được bổ sung ở Phase 2 sau khi lá số
-              được tính thành công.
-            </p>
-          </article>
+          <Interpretation chart={chart} />
         </div>
       </section>
     </main>
