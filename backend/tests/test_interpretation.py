@@ -145,13 +145,49 @@ def test_interpret_calls_sdk_from_settings_and_normalizes_sections(monkeypatch) 
     ]
     assert result.summary == "Tổng kết tiếng Việt."
     anthropic.assert_called_once_with(
-        api_key="test-key", base_url="https://example.test"
+        api_key="test-key",
+        base_url="https://example.test",
+        default_headers={"User-Agent": "BanDoSao/1.0"},
     )
     create_kwargs = client.messages.create.call_args.kwargs
     assert create_kwargs["model"] == "test-model"
     assert create_kwargs["max_tokens"] == 2000
     assert create_kwargs["system"] == interpretation.SYSTEM_PROMPT
     assert create_kwargs["messages"][0]["role"] == "user"
+
+
+def test_interpret_accepts_openai_compatible_gateway_response(monkeypatch) -> None:
+    ai_payload = {
+        "sections": [
+            {"key": "sun", "title": "Sun", "text": "Sun text"},
+            {"key": "moon", "title": "Moon", "text": "Moon text"},
+            {"key": "rising", "title": "Rising", "text": "Rising text"},
+            {"key": "venus", "title": "Venus", "text": "Venus text"},
+            {"key": "mars", "title": "Mars", "text": "Mars text"},
+        ],
+        "summary": "Gateway summary.",
+    }
+    client = MagicMock()
+    client.messages.create.return_value = SimpleNamespace(
+        content=None,
+        choices=[
+            SimpleNamespace(
+                message=SimpleNamespace(content=json.dumps(ai_payload))
+            )
+        ],
+    )
+    monkeypatch.setattr(interpretation, "Anthropic", MagicMock(return_value=client))
+
+    result = interpretation.interpret(make_chart())
+
+    assert [section.key for section in result.sections] == [
+        "sun",
+        "moon",
+        "rising",
+        "venus",
+        "mars",
+    ]
+    assert result.summary == "Gateway summary."
 
 
 def test_interpret_returns_fallback_when_sdk_fails(monkeypatch) -> None:

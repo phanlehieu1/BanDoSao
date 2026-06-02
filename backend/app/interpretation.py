@@ -13,6 +13,7 @@ SYSTEM_PROMPT = (
     "Chỉ trả về JSON hợp lệ theo đúng cấu trúc được yêu cầu."
 )
 AI_UNAVAILABLE_MESSAGE = "Hiện chưa luận giải được, vui lòng thử lại."
+APP_USER_AGENT = "BanDoSao/1.0"
 SECTION_KEYS = ("sun", "moon", "rising", "venus", "mars")
 FALLBACK_HIGHLIGHTS = [
     {"key": "sun", "label": "Mặt Trời", "sign": "..."},
@@ -88,6 +89,7 @@ def interpret(chart: ChartResponse) -> InterpretResponse:
         client = Anthropic(
             api_key=settings.anthropic_api_key,
             base_url=settings.anthropic_base_url,
+            default_headers={"User-Agent": APP_USER_AGENT},
         )
         message = client.messages.create(
             model=settings.ai_model,
@@ -95,9 +97,36 @@ def interpret(chart: ChartResponse) -> InterpretResponse:
             system=SYSTEM_PROMPT,
             messages=[{"role": "user", "content": prompt}],
         )
-        return _parse_response(message.content[0].text)
+        return _parse_response(_message_text(message))
     except Exception:
         return _fallback_response(highlights)
+
+
+def _message_text(message: object) -> str:
+    content = _field(message, "content")
+    if isinstance(content, str) and content.strip():
+        return content
+    if isinstance(content, list):
+        for block in content:
+            text = _field(block, "text")
+            if isinstance(text, str) and text.strip():
+                return text
+
+    choices = _field(message, "choices")
+    if isinstance(choices, list):
+        for choice in choices:
+            choice_message = _field(choice, "message")
+            text = _field(choice_message, "content")
+            if isinstance(text, str) and text.strip():
+                return text
+
+    raise ValueError("AI response does not contain text content")
+
+
+def _field(value: object, key: str) -> object:
+    if isinstance(value, dict):
+        return value.get(key)
+    return getattr(value, key, None)
 
 
 def _parse_response(text: str) -> InterpretResponse:
