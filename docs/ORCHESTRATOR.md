@@ -1,6 +1,6 @@
 # Orchestrator — Điều phối các Agent con
 
-Mở một session Claude Code mới tại `./` và dán **Prompt khởi động** bên dưới (hoặc chỉ cần bảo *"đọc `docs/ORCHESTRATOR.md` và bắt đầu"*). Session này đóng vai **Orchestrator**: đọc bộ docs rồi điều phối các agent con xây Web App theo 4 phase trong [`EXECUTION_STRATEGY.md`](EXECUTION_STRATEGY.md).
+Session này đóng vai **Orchestrator**: đọc bộ docs rồi điều phối các agent con xây Web App theo 4 phase trong [`EXECUTION_STRATEGY.md`](EXECUTION_STRATEGY.md).
 
 ---
 
@@ -42,7 +42,7 @@ Bắt đầu: đọc docs, rồi trình bày kế hoạch thực thi ngắn gọ
 
 ## Cách vận hành & lưu ý
 
-- **Song song an toàn:** mỗi agent con chạy trong **git worktree riêng** (Claude Code hỗ trợ `isolation: worktree`), nên các agent trong cùng một phase sửa file đồng thời mà không giẫm chân nhau. [`API_CONTRACT.md`](API_CONTRACT.md) giữ cho backend và frontend khớp nhau dù làm độc lập.
+- **Song song an toàn:** mỗi agent con chạy trong **git worktree riêng**, nên các agent trong cùng một phase sửa file đồng thời mà không giẫm chân nhau. [`API_CONTRACT.md`](API_CONTRACT.md) giữ cho backend và frontend khớp nhau dù làm độc lập.
 - **Orchestrator sẽ hỏi bạn:** `ANTHROPIC_API_KEY` + `AI_MODEL` (cho `api.anthropic.com` hoặc endpoint Anthropic-compatible) trước khi build phần luận giải. Chuẩn bị sẵn.
 - **Gate theo phase:** dừng sau mỗi phase để bạn duyệt — tránh chạy lố.
 
