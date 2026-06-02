@@ -41,6 +41,8 @@ function isUnavailableResponse(result: InterpretResponse | null) {
   return (
     !hasExpectedSections ||
     normalizedSummary.includes("ai_unavailable") ||
+    normalizedSummary.includes("chưa luận giải") ||
+    normalizedSummary.includes("chua luan giai") ||
     (normalizedSummary.includes("ai") &&
       (normalizedSummary.includes("không khả dụng") ||
         normalizedSummary.includes("tam thoi") ||
