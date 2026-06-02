@@ -10,19 +10,19 @@ interface ChartWheelProps {
 const CHART_ELEMENT_ID = "chart";
 const CHART_SIZE = 700;
 const CHART_SETTINGS = {
-  COLOR_BACKGROUND: "#f8fafc",
-  CIRCLE_COLOR: "#334155",
+  COLOR_BACKGROUND: "#fbfaf6",
+  CIRCLE_COLOR: "#1f2937",
   LINE_COLOR: "#64748b",
   POINTS_COLOR: "#0f172a",
   SIGNS_COLOR: "#0f172a",
   CUSPS_FONT_COLOR: "#334155",
   SYMBOL_AXIS_FONT_COLOR: "#334155",
   ASPECTS: {
-    conjunction: { degree: 0, orbit: 8, color: "#f59e0b" },
-    sextile: { degree: 60, orbit: 6, color: "#38bdf8" },
-    square: { degree: 90, orbit: 8, color: "#fb7185" },
+    conjunction: { degree: 0, orbit: 8, color: "#d79a1f" },
+    sextile: { degree: 60, orbit: 6, color: "#22d3ee" },
+    square: { degree: 90, orbit: 8, color: "#f43f5e" },
     trine: { degree: 120, orbit: 8, color: "#34d399" },
-    opposition: { degree: 180, orbit: 8, color: "#a78bfa" },
+    opposition: { degree: 180, orbit: 8, color: "#818cf8" },
   },
 };
 
@@ -77,11 +77,11 @@ function ChartWheel({ chart }: ChartWheelProps) {
   }, [chart]);
 
   return (
-    <section className="space-y-4" data-testid="chart-wheel">
-      <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3">
+    <section className="space-y-3" data-testid="chart-wheel">
+      <div className="mx-auto w-full max-w-[760px] rounded-lg border border-slate-700/70 bg-slate-950/35 p-2 sm:p-4">
         <div
           aria-label={`Khu vực vẽ lá số của ${chart.input.name}`}
-          className="mx-auto aspect-square w-full max-w-[700px] overflow-hidden rounded-full bg-slate-50"
+          className="mx-auto aspect-square w-full overflow-hidden rounded-full bg-[#fbfaf6] shadow-2xl shadow-slate-950/30"
           id={CHART_ELEMENT_ID}
           ref={containerRef}
         />
@@ -89,15 +89,15 @@ function ChartWheel({ chart }: ChartWheelProps) {
 
       {drawError ? (
         <p
-          className="rounded-xl border border-rose-500/40 bg-rose-950/30 px-4 py-3 text-sm text-rose-200"
+          className="rounded-lg border border-rose-500/40 bg-rose-950/30 px-4 py-3 text-sm leading-6 text-rose-200"
           role="alert"
         >
           {drawError}
         </p>
       ) : null}
 
-      <p className="text-xs leading-5 text-slate-500">
-        Lá số dùng 10 hành tinh, 12 nhà và các góc hợp chính từ dữ liệu chart.
+      <p className="text-xs leading-5 text-slate-400">
+        Lá số dùng 10 hành tinh, 12 nhà và các góc hợp chính từ dữ liệu lá số.
       </p>
     </section>
   );

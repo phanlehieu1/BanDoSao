@@ -18,7 +18,10 @@ interface FormErrors {
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const inputClassName =
-  "w-full rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-white outline-none transition focus:border-amber-300 focus:ring-2 focus:ring-amber-300/20 disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-lg border border-slate-700/80 bg-[#07111f] px-3 py-2.5 text-sm font-medium text-slate-50 outline-none transition placeholder:text-slate-500 focus:border-amber-300/80 focus:ring-2 focus:ring-amber-300/20 disabled:cursor-not-allowed disabled:opacity-60";
+const labelClassName =
+  "mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300";
+const errorClassName = "mt-2 text-xs leading-5 text-rose-300";
 
 function isValidDate(value: string) {
   if (!DATE_PATTERN.test(value)) {
@@ -95,12 +98,9 @@ function BirthForm({ isSubmitting, onSubmit }: BirthFormProps) {
   }
 
   return (
-    <form className="space-y-5" noValidate onSubmit={handleSubmit}>
+    <form className="space-y-4" noValidate onSubmit={handleSubmit}>
       <div>
-        <label
-          className="mb-2 block text-sm font-medium text-slate-200"
-          htmlFor="birth-name"
-        >
+        <label className={labelClassName} htmlFor="birth-name">
           Tên
         </label>
         <input
@@ -116,17 +116,12 @@ function BirthForm({ isSubmitting, onSubmit }: BirthFormProps) {
           type="text"
           value={name}
         />
-        {errors.name ? (
-          <p className="mt-2 text-sm text-rose-300">{errors.name}</p>
-        ) : null}
+        {errors.name ? <p className={errorClassName}>{errors.name}</p> : null}
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         <div>
-          <label
-            className="mb-2 block text-sm font-medium text-slate-200"
-            htmlFor="birth-date"
-          >
+          <label className={labelClassName} htmlFor="birth-date">
             Ngày sinh
           </label>
           <input
@@ -142,15 +137,12 @@ function BirthForm({ isSubmitting, onSubmit }: BirthFormProps) {
             value={date}
           />
           {errors.date ? (
-            <p className="mt-2 text-sm text-rose-300">{errors.date}</p>
+            <p className={errorClassName}>{errors.date}</p>
           ) : null}
         </div>
 
         <div>
-          <label
-            className="mb-2 block text-sm font-medium text-slate-200"
-            htmlFor="birth-time"
-          >
+          <label className={labelClassName} htmlFor="birth-time">
             Giờ sinh
           </label>
           <input
@@ -167,7 +159,7 @@ function BirthForm({ isSubmitting, onSubmit }: BirthFormProps) {
             value={time}
           />
           {errors.time ? (
-            <p className="mt-2 text-sm text-rose-300">{errors.time}</p>
+            <p className={errorClassName}>{errors.time}</p>
           ) : null}
         </div>
       </div>
@@ -183,12 +175,16 @@ function BirthForm({ isSubmitting, onSubmit }: BirthFormProps) {
       />
 
       <button
-        className="w-full rounded-xl bg-amber-300 px-4 py-3 text-sm font-bold text-slate-950 transition hover:bg-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center rounded-lg border border-amber-200/30 bg-amber-300 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-950/20 transition hover:bg-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:ring-offset-2 focus:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-60"
         disabled={isSubmitting}
         type="submit"
       >
         {isSubmitting ? "Đang lập bản đồ sao..." : "Lập bản đồ sao"}
       </button>
+
+      <p className="text-center text-xs leading-5 text-slate-400">
+        Vui lòng nhập đầy đủ thông tin để lập lá số.
+      </p>
     </form>
   );
 }

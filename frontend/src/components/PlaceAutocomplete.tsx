@@ -12,6 +12,8 @@ interface PlaceAutocompleteProps {
 
 const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 400;
+const labelClassName =
+  "mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300";
 
 function PlaceAutocomplete({
   value,
@@ -102,10 +104,7 @@ function PlaceAutocomplete({
 
   return (
     <div className="relative">
-      <label
-        className="mb-2 block text-sm font-medium text-slate-200"
-        htmlFor="birth-place"
-      >
+      <label className={labelClassName} htmlFor="birth-place">
         Nơi sinh
       </label>
       <input
@@ -114,7 +113,7 @@ function PlaceAutocomplete({
         aria-expanded={showDropdown}
         aria-invalid={Boolean(error)}
         autoComplete="off"
-        className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-amber-300 focus:ring-2 focus:ring-amber-300/20 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-lg border border-slate-700/80 bg-[#07111f] px-3 py-2.5 text-sm font-medium text-slate-50 outline-none transition placeholder:text-slate-500 focus:border-amber-300/80 focus:ring-2 focus:ring-amber-300/20 disabled:cursor-not-allowed disabled:opacity-60"
         disabled={disabled}
         id="birth-place"
         onChange={(event) => handleInputChange(event.target.value)}
@@ -125,23 +124,26 @@ function PlaceAutocomplete({
       />
 
       {error ? (
-        <p className="mt-2 text-sm text-rose-300">{error}</p>
+        <p className="mt-2 text-xs leading-5 text-rose-300">{error}</p>
       ) : null}
 
       {value ? (
-        <p className="mt-2 text-xs leading-5 text-emerald-300">
-          Đã chọn: {value.display_name} ({value.lat.toFixed(4)},{" "}
-          {value.lng.toFixed(4)}) · {value.tz}
-        </p>
+        <div className="mt-2 rounded-lg border border-emerald-300/25 bg-emerald-300/10 px-3 py-2 text-xs leading-5 text-emerald-100">
+          <p className="font-semibold text-emerald-200">Đã chọn địa điểm</p>
+          <p className="mt-1 text-slate-100">{value.display_name}</p>
+          <p className="mt-1 text-emerald-200/80">
+            {value.lat.toFixed(4)}, {value.lng.toFixed(4)} · {value.tz}
+          </p>
+        </div>
       ) : (
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs leading-5 text-slate-400">
           Gõ ít nhất 2 ký tự rồi chọn một địa điểm trong danh sách.
         </p>
       )}
 
       {showDropdown ? (
         <div
-          className="absolute z-10 mt-2 max-h-64 w-full overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-2 shadow-2xl shadow-slate-950/50"
+          className="absolute z-20 mt-2 max-h-64 w-full overflow-y-auto rounded-lg border border-slate-700 bg-slate-900 p-1.5 shadow-2xl shadow-slate-950/50"
           id="birth-place-options"
           role="listbox"
         >
@@ -152,14 +154,16 @@ function PlaceAutocomplete({
           ) : null}
 
           {!isLoading && searchError ? (
-            <p className="px-3 py-2 text-sm text-rose-300">{searchError}</p>
+            <p className="px-3 py-2 text-sm leading-6 text-rose-300">
+              {searchError}
+            </p>
           ) : null}
 
           {!isLoading &&
           !searchError &&
           hasSearched &&
           suggestions.length === 0 ? (
-            <p className="px-3 py-2 text-sm text-slate-400">
+            <p className="px-3 py-2 text-sm leading-6 text-slate-400">
               Không tìm thấy địa điểm phù hợp.
             </p>
           ) : null}
@@ -167,7 +171,7 @@ function PlaceAutocomplete({
           {!isLoading && !searchError
             ? suggestions.map((place) => (
                 <button
-                  className="block w-full rounded-lg px-3 py-2 text-left text-sm leading-5 text-slate-200 transition hover:bg-slate-800 hover:text-amber-200 focus:bg-slate-800 focus:text-amber-200 focus:outline-none"
+                  className="block w-full rounded-md px-3 py-2 text-left text-sm leading-5 text-slate-200 transition hover:bg-slate-800 hover:text-amber-200 focus:bg-slate-800 focus:text-amber-200 focus:outline-none"
                   key={`${place.lat}-${place.lng}-${place.display_name}`}
                   onClick={() => handleSelect(place)}
                   role="option"

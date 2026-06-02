@@ -116,16 +116,16 @@ export default function Interpretation({ chart }: InterpretationProps) {
   }
 
   return (
-    <article className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-amber-300">
-            Luận giải AI
+    <article className="rounded-lg border border-slate-700/70 bg-slate-900/65 p-4 shadow-xl shadow-slate-950/20 backdrop-blur sm:p-5 lg:p-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="max-w-3xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
+            Luận giải & phân tích bởi AI
           </p>
-          <h2 className="mt-2 text-xl font-semibold text-amber-200">
-            Luận giải
+          <h2 className="mt-2 text-xl font-semibold text-slate-50">
+            Luận giải lá số
           </h2>
-          <p className="mt-3 text-sm leading-6 text-slate-400">
+          <p className="mt-2 text-sm leading-6 text-slate-400">
             {chart
               ? "Bấm nút để tạo phần luận giải tiếng Việt dựa trên lá số hiện tại."
               : "Hãy lập lá số trước, rồi phần luận giải sẽ sẵn sàng để tạo."}
@@ -133,7 +133,7 @@ export default function Interpretation({ chart }: InterpretationProps) {
         </div>
 
         <button
-          className="inline-flex items-center justify-center rounded-xl bg-amber-300 px-4 py-2 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-950/20 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400 disabled:shadow-none"
+          className="inline-flex w-full items-center justify-center rounded-lg border border-amber-200/30 bg-amber-300 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-950/20 transition hover:bg-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-200 focus:ring-offset-2 focus:ring-offset-slate-950 disabled:cursor-not-allowed disabled:border-slate-700 disabled:bg-slate-800 disabled:text-slate-500 disabled:shadow-none sm:w-auto"
           disabled={!canInterpret}
           onClick={handleInterpret}
           type="button"
@@ -149,14 +149,14 @@ export default function Interpretation({ chart }: InterpretationProps) {
           ) : result || error ? (
             "Thử luận giải lại"
           ) : (
-            "✨ Luận giải bằng AI"
+            "Phân tích lá số"
           )}
         </button>
       </div>
 
       {error ? (
         <div
-          className="mt-5 rounded-xl border border-rose-500/40 bg-rose-950/30 px-4 py-3 text-sm leading-6 text-rose-100"
+          className="mt-5 rounded-lg border border-rose-500/40 bg-rose-950/30 px-4 py-3 text-sm leading-6 text-rose-100"
           role="alert"
         >
           {error}
@@ -164,17 +164,17 @@ export default function Interpretation({ chart }: InterpretationProps) {
       ) : null}
 
       {isUnavailable && result ? (
-        <div className="mt-5 rounded-xl border border-amber-400/40 bg-amber-950/30 px-4 py-3 text-sm leading-6 text-amber-100">
+        <div className="mt-5 rounded-lg border border-amber-400/40 bg-amber-950/25 px-4 py-3 text-sm leading-6 text-amber-100">
           {result.summary ||
             "AI tạm thời chưa thể tạo luận giải. Bạn có thể thử lại sau ít phút."}
         </div>
       ) : null}
 
       {isLoading ? (
-        <div className="mt-6 grid gap-4" aria-live="polite">
+        <div className="mt-6 grid gap-4 md:grid-cols-2" aria-live="polite">
           {SECTION_ORDER.map((key) => (
             <div
-              className="rounded-xl border border-slate-800 bg-slate-950/30 p-4"
+              className="rounded-lg border border-slate-800 bg-slate-950/30 p-4"
               key={key}
             >
               <div className="mb-4 h-4 w-40 animate-pulse rounded bg-slate-700" />
@@ -190,19 +190,19 @@ export default function Interpretation({ chart }: InterpretationProps) {
 
       {result && !isUnavailable ? (
         <div className="mt-6 space-y-4">
-          <section className="rounded-xl border border-amber-300/30 bg-amber-300/10 p-4">
+          <section className="rounded-lg border border-amber-300/30 bg-amber-300/10 p-4 sm:p-5">
             <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-200">
               Tổng quan
             </h3>
-            <p className="mt-3 text-sm leading-7 text-slate-100">
+            <p className="mt-3 max-w-5xl text-sm leading-7 text-slate-100">
               {result.summary}
             </p>
           </section>
 
-          <div className="grid gap-4">
+          <div className="grid gap-4 lg:grid-cols-2">
             {orderedSections.map((section) => (
               <section
-                className="rounded-xl border border-slate-800 bg-slate-950/30 p-4"
+                className="rounded-lg border border-slate-800 bg-slate-950/30 p-4"
                 key={section.key}
               >
                 <div className="flex items-start gap-3">
