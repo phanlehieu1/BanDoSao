@@ -2,6 +2,8 @@ import { useState } from "react";
 
 import { getChart } from "./api";
 import BirthForm from "./components/BirthForm";
+import ChartWheel from "./components/ChartWheel";
+import PositionsTable from "./components/PositionsTable";
 import type { ChartRequest, ChartResponse } from "./types";
 
 function App() {
@@ -68,9 +70,15 @@ function App() {
               {isLoading
                 ? "Đang tính toán vị trí các hành tinh..."
                 : chart
-                  ? `Đã lập lá số cho ${chart.input.name}. Khu vực hiển thị vòng tròn bản đồ sao sẽ được bổ sung ở Phase 2.`
+                  ? `Đã lập lá số cho ${chart.input.name}.`
                   : "Vòng tròn bản đồ sao sẽ hiển thị tại đây sau khi bạn hoàn tất biểu mẫu."}
             </p>
+            {chart ? (
+              <div className="mt-6 space-y-6">
+                <ChartWheel chart={chart} />
+                <PositionsTable chart={chart} />
+              </div>
+            ) : null}
           </article>
 
           <article className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
