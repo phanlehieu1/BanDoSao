@@ -35,13 +35,7 @@ ASK_UNAVAILABLE_MESSAGE = (
 )
 APP_USER_AGENT = "BanDoSao/1.0"
 SECTION_KEYS = ("overview", "love", "career", "inner", "drive", "guidance")
-LEGACY_SECTION_KEY_MAP = {
-    "sun": "overview",
-    "moon": "inner",
-    "rising": "overview",
-    "venus": "love",
-    "mars": "drive",
-}
+LEGACY_SECTION_KEYS = ("sun", "moon", "rising", "venus", "mars")
 FALLBACK_SECTIONS = [
     ("overview", "Tong quan"),
     ("love", "Tinh cam"),
@@ -290,7 +284,8 @@ def _parse_response(text: str) -> InterpretResponse:
     if not isinstance(sections, list):
         raise ValueError("AI response sections must be a list")
 
-    normalized_sections: dict[str, InterpretSection] = {}
+    detailed_sections: dict[str, InterpretSection] = {}
+    legacy_sections: dict[str, InterpretSection] = {}
     for section in sections:
         if not isinstance(section, dict):
             continue
@@ -298,8 +293,13 @@ def _parse_response(text: str) -> InterpretResponse:
         if not isinstance(key_value, str):
             continue
         raw_key = key_value.strip().lower()
-        key = LEGACY_SECTION_KEY_MAP.get(raw_key, raw_key)
-        if key not in SECTION_KEYS or key in normalized_sections:
+        if raw_key in SECTION_KEYS:
+            target_sections = detailed_sections
+        elif raw_key in LEGACY_SECTION_KEYS:
+            target_sections = legacy_sections
+        else:
+            continue
+        if raw_key in target_sections:
             continue
 
         overview = _optional_text(section.get("overview"))
@@ -307,8 +307,8 @@ def _parse_response(text: str) -> InterpretResponse:
         if not text_value:
             continue
 
-        normalized_sections[key] = InterpretSection(
-            key=key,
+        target_sections[raw_key] = InterpretSection(
+            key=raw_key,
             title=_required_text(section.get("title")),
             text=text_value,
             overview=overview,
@@ -318,14 +318,27 @@ def _parse_response(text: str) -> InterpretResponse:
             keywords=_string_list(section.get("keywords")),
         )
 
-    if not normalized_sections:
+    if detailed_sections:
+        missing_keys = [key for key in SECTION_KEYS if key not in detailed_sections]
+        if missing_keys:
+            raise ValueError(
+                "AI response missing required sections: " + ", ".join(missing_keys)
+            )
+        ordered_sections = [detailed_sections[key] for key in SECTION_KEYS]
+    elif legacy_sections:
+        missing_keys = [
+            key for key in LEGACY_SECTION_KEYS if key not in legacy_sections
+        ]
+        if missing_keys:
+            raise ValueError(
+                "AI response missing required sections: " + ", ".join(missing_keys)
+            )
+        ordered_sections = [legacy_sections[key] for key in LEGACY_SECTION_KEYS]
+    else:
         raise ValueError("AI response does not contain usable sections")
 
     return InterpretResponse(
-        sections=[
-            normalized_sections.get(key) or _placeholder_section(key)
-            for key in SECTION_KEYS
-        ],
+        sections=ordered_sections,
         summary=_required_text(payload.get("summary")),
     )
 

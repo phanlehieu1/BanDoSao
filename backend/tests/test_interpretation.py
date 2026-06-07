@@ -2,6 +2,8 @@ import json
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
+import pytest
+
 from app import interpretation
 from app.schemas import AskInterpretRequest, ChartResponse
 
@@ -209,20 +211,33 @@ def test_parse_response_accepts_legacy_text_only_sections() -> None:
     result = interpretation._parse_response(json.dumps(ai_payload))
 
     assert [section.key for section in result.sections] == [
-        "overview",
-        "love",
-        "career",
-        "inner",
-        "drive",
-        "guidance",
+        "sun",
+        "moon",
+        "rising",
+        "venus",
+        "mars",
     ]
-    assert result.sections[0].text == "Sun text"
-    assert result.sections[1].text == "Venus text"
-    assert result.sections[3].text == "Moon text"
-    assert result.sections[4].text == "Mars text"
-    assert result.sections[2].text
-    assert result.sections[5].text
+    assert [section.text for section in result.sections] == [
+        "Sun text",
+        "Moon text",
+        "Rising text",
+        "Venus text",
+        "Mars text",
+    ]
     assert result.summary == "Legacy summary."
+
+
+def test_parse_response_rejects_partial_detailed_sections() -> None:
+    ai_payload = {
+        "sections": [
+            {"key": "overview", "title": "Overview", "text": "Overview text"},
+            {"key": "love", "title": "Love", "text": "Love text"},
+        ],
+        "summary": "Partial summary.",
+    }
+
+    with pytest.raises(ValueError, match="missing required sections"):
+        interpretation._parse_response(json.dumps(ai_payload))
 
 
 def test_interpret_accepts_openai_compatible_gateway_response(monkeypatch) -> None:
