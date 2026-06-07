@@ -5,10 +5,18 @@ from fastapi.responses import JSONResponse
 
 from .astrology import compute_chart
 from .geocoding import resolve_timezone, search_place
-from .interpretation import interpret
-from .schemas import ChartRequest, ChartResponse, ErrorBody, InterpretResponse, PlaceResult
+from .interpretation import ask_interpretation, interpret
+from .schemas import (
+    AskInterpretRequest,
+    AskInterpretResponse,
+    ChartRequest,
+    ChartResponse,
+    ErrorBody,
+    InterpretResponse,
+    PlaceResult,
+)
 
-app = FastAPI(title="Bản Đồ Sao API")
+app = FastAPI(title="Ban Do Sao API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -45,13 +53,13 @@ async def validation_exception_handler(
     return _error_response(
         422,
         "INVALID_INPUT",
-        "Dữ liệu đầu vào không hợp lệ.",
+        "Du lieu dau vao khong hop le.",
     )
 
 
 @app.exception_handler(HTTPException)
 async def http_exception_handler(_request: object, exc: HTTPException) -> JSONResponse:
-    message = exc.detail if isinstance(exc.detail, str) else "Yêu cầu không hợp lệ."
+    message = exc.detail if isinstance(exc.detail, str) else "Yeu cau khong hop le."
     return _error_response(exc.status_code, "INVALID_INPUT", message)
 
 
@@ -73,18 +81,18 @@ def geocode(q: str = Query(min_length=1)) -> list[PlaceResult] | JSONResponse:
             return _error_response(
                 400,
                 "TIMEZONE_NOT_FOUND",
-                "Không xác định được múi giờ từ tọa độ.",
+                "Khong xac dinh duoc mui gio tu toa do.",
             )
         return _error_response(
             502,
             "GEOCODE_FAILED",
-            "Không thể tìm địa danh lúc này, vui lòng thử lại.",
+            "Khong the tim dia danh luc nay, vui long thu lai.",
         )
     except Exception:
         return _error_response(
             502,
             "GEOCODE_FAILED",
-            "Không thể tìm địa danh lúc này, vui lòng thử lại.",
+            "Khong the tim dia danh luc nay, vui long thu lai.",
         )
 
 
@@ -100,18 +108,18 @@ def chart(req: ChartRequest) -> ChartResponse | JSONResponse:
             return _error_response(
                 400,
                 "TIMEZONE_NOT_FOUND",
-                "Không xác định được múi giờ từ tọa độ.",
+                "Khong xac dinh duoc mui gio tu toa do.",
             )
         return _error_response(
             500,
             "CALC_FAILED",
-            "Không thể tính bản đồ sao từ dữ liệu đã nhập.",
+            "Khong the tinh ban do sao tu du lieu da nhap.",
         )
     except Exception:
         return _error_response(
             500,
             "CALC_FAILED",
-            "Không thể tính bản đồ sao từ dữ liệu đã nhập.",
+            "Khong the tinh ban do sao tu du lieu da nhap.",
         )
 
 
@@ -127,5 +135,23 @@ def chart_interpretation(chart_response: ChartResponse) -> InterpretResponse | J
         return _error_response(
             503,
             "AI_UNAVAILABLE",
-            "Hiện chưa luận giải được, vui lòng thử lại.",
+            "Hien chua luan giai duoc, vui long thu lai.",
+        )
+
+
+@app.post(
+    "/api/interpret/ask",
+    response_model=AskInterpretResponse,
+    responses=ERROR_RESPONSES,
+)
+def ask_chart_interpretation(
+    request: AskInterpretRequest,
+) -> AskInterpretResponse:
+    try:
+        return ask_interpretation(request)
+    except Exception:
+        return AskInterpretResponse(
+            topic=request.topic,
+            answer="Hien chua the tra loi cau hoi nay, vui long thu lai.",
+            followups=[],
         )
