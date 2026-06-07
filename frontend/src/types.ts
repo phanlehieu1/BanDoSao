@@ -31,7 +31,27 @@ export type AspectType =
   | "Trine"
   | "Opposition";
 
-export type InterpretSectionKey = "sun" | "moon" | "rising" | "venus" | "mars";
+export type InterpretSectionKey =
+  | "overview"
+  | "love"
+  | "career"
+  | "inner"
+  | "drive"
+  | "guidance"
+  | "sun"
+  | "moon"
+  | "rising"
+  | "venus"
+  | "mars";
+
+export type AskTopic =
+  | "love"
+  | "career"
+  | "family"
+  | "money"
+  | "personality"
+  | "timing"
+  | "other";
 
 export interface ChartRequest {
   name: string;
@@ -141,11 +161,34 @@ export interface InterpretSection {
   key: InterpretSectionKey;
   title: string;
   text: string;
+  overview?: string | null;
+  strengths?: string[];
+  challenges?: string[];
+  advice?: string[];
+  keywords?: string[];
 }
 
 export interface InterpretResponse {
   sections: InterpretSection[];
   summary: string;
+}
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface AskInterpretRequest {
+  chart: ChartResponse;
+  topic: AskTopic;
+  question: string;
+  history: ChatMessage[];
+}
+
+export interface AskInterpretResponse {
+  topic: AskTopic;
+  answer: string;
+  followups: string[];
 }
 
 export interface ErrorDetail {
