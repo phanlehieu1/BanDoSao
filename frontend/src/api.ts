@@ -1,4 +1,6 @@
 import type {
+  AskInterpretRequest,
+  AskInterpretResponse,
   ChartRequest,
   ChartResponse,
   ErrorBody,
@@ -51,5 +53,14 @@ export function interpret(chart: ChartResponse): Promise<InterpretResponse> {
   return request("/api/interpret", {
     method: "POST",
     body: JSON.stringify(chart),
+  });
+}
+
+export function askInterpretation(
+  input: AskInterpretRequest,
+): Promise<AskInterpretResponse> {
+  return request("/api/interpret/ask", {
+    method: "POST",
+    body: JSON.stringify(input),
   });
 }

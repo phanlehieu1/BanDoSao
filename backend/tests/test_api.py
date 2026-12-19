@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from app import main
 from app.schemas import (
+    AskInterpretResponse,
     ChartRequest,
     ChartResponse,
     InterpretResponse,
@@ -97,11 +98,12 @@ def make_interpretation() -> InterpretResponse:
     return InterpretResponse.model_validate(
         {
             "sections": [
-                {"key": "sun", "title": "Sun", "text": "Sun text"},
-                {"key": "moon", "title": "Moon", "text": "Moon text"},
-                {"key": "rising", "title": "Rising", "text": "Rising text"},
-                {"key": "venus", "title": "Venus", "text": "Venus text"},
-                {"key": "mars", "title": "Mars", "text": "Mars text"},
+                {"key": "overview", "title": "Overview", "text": "Overview text"},
+                {"key": "love", "title": "Love", "text": "Love text"},
+                {"key": "career", "title": "Career", "text": "Career text"},
+                {"key": "inner", "title": "Inner", "text": "Inner text"},
+                {"key": "drive", "title": "Drive", "text": "Drive text"},
+                {"key": "guidance", "title": "Guidance", "text": "Guidance text"},
             ],
             "summary": "Summary",
         }
@@ -195,12 +197,49 @@ def test_interpret_calls_interpretation_module(
     assert len(seen_chart) == 1
     assert response.json()["summary"] == "Summary"
     assert [section["key"] for section in response.json()["sections"]] == [
-        "sun",
-        "moon",
-        "rising",
-        "venus",
-        "mars",
+        "overview",
+        "love",
+        "career",
+        "inner",
+        "drive",
+        "guidance",
     ]
+
+
+def test_ask_interpretation_calls_interpretation_module(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[object] = []
+
+    def fake_ask(payload: object) -> AskInterpretResponse:
+        seen.append(payload)
+        return AskInterpretResponse(
+            topic=payload.topic,
+            answer="Cau tra loi theo la so.",
+            followups=["Hoi tiep ve su nghiep"],
+        )
+
+    monkeypatch.setattr(main, "ask_interpretation", fake_ask)
+
+    response = client.post(
+        "/api/interpret/ask",
+        json={
+            "chart": make_chart().model_dump(),
+            "topic": "career",
+            "question": "Cong viec nao phu hop voi toi?",
+            "history": [
+                {"role": "user", "content": "Toi muon hoi ve dinh huong."},
+                {"role": "assistant", "content": "Hay nhin vao MC va nha 10."},
+            ],
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["topic"] == "career"
+    assert response.json()["answer"] == "Cau tra loi theo la so."
+    assert len(seen) == 1
+    assert seen[0].question == "Cong viec nao phu hop voi toi?"
+    assert len(seen[0].history) == 2
 
 
 @pytest.mark.parametrize(

@@ -33,7 +33,29 @@ SignName = Literal[
     "Pisces",
 ]
 AspectType = Literal["Conjunction", "Sextile", "Square", "Trine", "Opposition"]
-InterpretSectionKey = Literal["sun", "moon", "rising", "venus", "mars"]
+InterpretSectionKey = Literal[
+    "overview",
+    "love",
+    "career",
+    "inner",
+    "drive",
+    "guidance",
+    "sun",
+    "moon",
+    "rising",
+    "venus",
+    "mars",
+]
+AskTopic = Literal[
+    "love",
+    "career",
+    "family",
+    "money",
+    "personality",
+    "timing",
+    "other",
+]
+ChatRole = Literal["user", "assistant"]
 GeoLatitude = Annotated[float, Field(ge=-90, le=90, allow_inf_nan=False)]
 GeoLongitude = Annotated[float, Field(ge=-180, le=180, allow_inf_nan=False)]
 ZodiacLongitude = Annotated[float, Field(ge=0, lt=360, allow_inf_nan=False)]
@@ -169,11 +191,34 @@ class InterpretSection(ApiModel):
     key: InterpretSectionKey
     title: str
     text: str
+    overview: str | None = None
+    strengths: list[str] = Field(default_factory=list)
+    challenges: list[str] = Field(default_factory=list)
+    advice: list[str] = Field(default_factory=list)
+    keywords: list[str] = Field(default_factory=list)
 
 
 class InterpretResponse(ApiModel):
-    sections: list[InterpretSection] = Field(min_length=5, max_length=5)
+    sections: list[InterpretSection] = Field(min_length=5, max_length=8)
     summary: str
+
+
+class ChatMessage(ApiModel):
+    role: ChatRole
+    content: str = Field(min_length=1, max_length=2000)
+
+
+class AskInterpretRequest(ApiModel):
+    chart: ChartResponse
+    topic: AskTopic
+    question: str = Field(min_length=1, max_length=1000)
+    history: list[ChatMessage] = Field(default_factory=list, max_length=10)
+
+
+class AskInterpretResponse(ApiModel):
+    topic: AskTopic
+    answer: str
+    followups: list[str] = Field(default_factory=list, max_length=3)
 
 
 class ErrorDetail(ApiModel):
