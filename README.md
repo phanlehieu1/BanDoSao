@@ -96,3 +96,9 @@ ANTHROPIC_BASE_URL=https://api.anthropic.com
 AI_MODEL=<tên model endpoint hỗ trợ>
 NOMINATIM_USER_AGENT=ban-do-sao/1.0 (email@cua-ban)
 ```
+
+> Mặc định sử dụng `https://api.anthropic.com`; bạn có thể cấu hình bất kỳ base URL Anthropic-compatible nào qua biến `ANTHROPIC_BASE_URL` (không kèm `/v1`).
+
+## Giấy phép
+
+Phát hành theo [MIT License](LICENSE).
